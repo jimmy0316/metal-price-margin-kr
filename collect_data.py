@@ -45,7 +45,7 @@ REPORTS = ["11013", "11012", "11014", "11011"]   # 1분기, 반기, 3분기, 사
 REPORT_ORDER = {"11013": 1, "11012": 2, "11014": 3, "11011": 4}
 LAST_AVAILABLE = (2026, 3)    # 2026년 사업보고서는 2027년 3월에 제출되므로 제외
 FILING_START = "20150101"
-BASE_FY_MIN = 2014            # 노출도 기준연도: 2014 사업보고서(2015년 3월 제출)부터
+BASE_FY_MIN = 2015            # 노출도 기준연도: 산업연관표와 같은 2015 사업보고서(2016년 3월 제출)부터
 FRED_SERIES = ["PCOPPUSDM", "PALUMUSDM", "PNICKUSDM", "PIORECRUSDM",
                "PZINCUSDM", "EXKOUS"]
 

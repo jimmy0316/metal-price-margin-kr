@@ -75,11 +75,11 @@ def multi_rows(code, year, rc):
 def filing_pages(code, page):
     n = int(code[-2:])
     p1 = [{"corp_code": code, "report_nm": "사업보고서 (2014.12)", "rcept_no": "201503310001%02d" % n,
-           "rcept_dt": "20150331", "rm": "연"},
-          {"corp_code": code, "report_nm": "분기보고서 (2015.03)", "rcept_no": "201505150003%02d" % n,
-           "rcept_dt": "20150515", "rm": ""}]
-    p2 = [{"corp_code": code, "report_nm": "[기재정정]사업보고서 (2014.12)", "rcept_no": "201506010002%02d" % n,
-           "rcept_dt": "20150601", "rm": "연"},
+           "rcept_dt": "20150331", "rm": "연"},   # 기준연도(2015) 이전이라 원문을 받지 않아야 함
+          {"corp_code": code, "report_nm": "사업보고서 (2015.12)", "rcept_no": "201603310001%02d" % n,
+           "rcept_dt": "20160331", "rm": "연"}]
+    p2 = [{"corp_code": code, "report_nm": "[기재정정]사업보고서 (2015.12)", "rcept_no": "201606010002%02d" % n,
+           "rcept_dt": "20160601", "rm": "연"},
           {"corp_code": code, "report_nm": "사업보고서 (2024.12)", "rcept_no": "202503200000%02d" % n,
            "rcept_dt": "20250320", "rm": "연"}]
     if code == "90000002":
@@ -162,6 +162,11 @@ def main():
         ck = load(tmp / "check_data.py", "check_data_under_test")
         ck.main()
         report = (raw / "collection_report.txt").read_text(encoding="utf-8")
+        import csv
+        with open(raw / "dart" / "docs" / "base_year_reports.csv", encoding="utf-8-sig") as f:
+            rows = list(csv.DictReader(f))
+        base_ok = (len(rows) == 4 and {r["base_fy"] for r in rows} == {"2015"}
+                   and not any(r["rcept_no"].startswith("2015033") for r in rows))
 
         checks = [
             ("첫 실행에서 API 호출", first > 0),
@@ -172,6 +177,7 @@ def main():
             ("정정본 기준 연간 값 1건 탐지", "정정 보고서 기준인 기업-연도: 1" in report),
             ("매출원가 계정 2개", "매출원가 계정 있음 2개" in report),
             ("FRED 결측 표시", "결측 1" in report),
+            ("기준연도 2015 사업보고서만 원문 수집", base_ok),
         ]
         print("\n" + "=" * 50)
         print("첫 실행 호출 %d회, 재실행 호출 %d회, 키 노출 파일 %s" % (first, resume, leaks or "없음"))
