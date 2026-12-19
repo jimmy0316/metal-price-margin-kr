@@ -19,7 +19,7 @@
 실행:
   python io_exposure.py --table "<투입산출표.xlsx>" --concord "<비교표.xlsx>" --year 2020
   금속 행을 직접 정하려면 --metal-rows rows.csv (열: code,metal / metal은 cu, al, fe)
-  음(−)의 계수(스크랩 같은 부산물 차감으로 생김)는 기본으로 공표값 그대로 두고,
+  음(−)의 계수(2020년 표에서는 선철·제련 행에만 있음. 스크랩 같은 부산물 처리로 보임)는 기본으로 공표값 그대로 두고,
   --zero-negative를 주면 0으로 바꾼 비교 사양을 만듭니다.
 """
 import argparse
@@ -337,7 +337,7 @@ def main(argv=None):
     ap.add_argument("--flow-sheet", default=None, help="거래표 시트 이름(기본: 이름에 '총거래표'가 든 시트)")
     ap.add_argument("--metal-rows", default=None, help="금속 행 직접 지정 CSV(code,metal)")
     ap.add_argument("--zero-negative", action="store_true",
-                    help="음(−)의 계수를 0으로 바꿈(비교 사양). 기본은 공표값 그대로(부산물 차감 후 순투입)")
+                    help="음(−)의 계수를 0으로 바꿈(비교 사양). 기본은 공표값 그대로")
     ap.add_argument("--out", default=str(OUT_DEFAULT))
     a = ap.parse_args(argv)
 
