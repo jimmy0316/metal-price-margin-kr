@@ -144,18 +144,23 @@ def main():
 
     # 5. 기준연도 전체 재무제표
     say("")
-    say("[기준연도 전체 재무제표(별도)]")
-    ok_firms, cogs = set(), set()
+    say("[전체 재무제표(별도): 기준연도·2016년]")
+    ok_firms, cogs, cogs16 = set(), set(), set()
     for p in (RAW / "dart" / "fsall").glob("*.json"):
         j = load_json(p) or {}
         if j.get("status") != "000":
             continue
-        c = p.stem.split("_")[0]
+        parts = p.stem.split("_")
+        c, y = parts[0], parts[1] if len(parts) > 1 else ""
         ok_firms.add(c)
-        if any(x.get("account_id") == "ifrs-full_CostOfSales" or "매출원가" in (x.get("account_nm") or "")
-               for x in j.get("list", [])):
+        has_cogs = any(x.get("account_id") == "ifrs-full_CostOfSales" or "매출원가" in (x.get("account_nm") or "")
+                       for x in j.get("list", []))
+        if has_cogs:
             cogs.add(c)
+            if y == "2016":
+                cogs16.add(c)
     say("  확보 %d개 / 표본 %d개, 매출원가 계정 있음 %d개" % (len(ok_firms), len(codes), len(cogs)))
+    say("  2016년 매출원가 확보(사전 원가율용) %d개 / 표본 %d개" % (len(cogs16), len(codes)))
 
     # 6. FRED
     say("")
@@ -170,7 +175,7 @@ def main():
     # 7. 웹에서 직접 받는 자료
     say("")
     say("[직접 내려받는 자료: data_raw/manual/]")
-    for sub, what in [("ecos", "원/달러 월평균 환율, 수입물가지수(원화) 1차금속"),
+    for sub, what in [("ecos", "원/달러 월평균 환율, 수입물가지수(원화) 1차금속, 생산자물가지수 철강 1차제품"),
                       ("kosis", "광공업생산지수 C25·C28·C29·C30 (원지수·계절조정)"),
                       ("io", "산업연관표 2015·2020 투입계수표(국산+수입 총거래표 기준), 부문분류표")]:
         d = RAW / "manual" / sub

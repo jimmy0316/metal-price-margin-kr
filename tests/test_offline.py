@@ -122,7 +122,8 @@ def fake_http_get(url, timeout=90):
             z.writestr("%s.xml" % q["rcept_no"], "<DOCUMENT>원재료 및 생산설비</DOCUMENT>".encode("utf-8"))
         return b.getvalue()
     if ep == "fnlttSinglAcntAll.json":
-        if q["bsns_year"] == "2015":
+        # 90000001은 2015년이 조회되는 경우(이때도 2016년을 따로 받아야 함), 90000002는 2015년이 없는 경우
+        if q["bsns_year"] == "2015" and q["corp_code"] == "90000002":
             return json.dumps({"status": "013", "message": "없음"}, ensure_ascii=False).encode()
         rows = [{"account_id": "ifrs-full_Revenue", "account_nm": "매출액", "thstrm_amount": "1"},
                 {"account_id": "ifrs-full_CostOfSales", "account_nm": "매출원가", "thstrm_amount": "1"}]
@@ -178,6 +179,7 @@ def main():
             ("매출원가 계정 2개", "매출원가 계정 있음 2개" in report),
             ("FRED 결측 표시", "결측 1" in report),
             ("기준연도 2015 사업보고서만 원문 수집", base_ok),
+            ("2016년 매출원가를 두 기업 모두 확보", "2016년 매출원가 확보(사전 원가율용) 2개" in report),
         ]
         print("\n" + "=" * 50)
         print("첫 실행 호출 %d회, 재실행 호출 %d회, 키 노출 파일 %s" % (first, resume, leaks or "없음"))

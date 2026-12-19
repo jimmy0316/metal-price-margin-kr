@@ -464,28 +464,39 @@ def step_docs():
 # ----------------------------------------------------------------------------
 # 단계 7. 기준연도 전체 재무제표(별도) - 매출원가 등
 # ----------------------------------------------------------------------------
+COST_RATIO_YEAR = 2016        # 비교 모형의 사전 원가율(매출원가/매출) 기준연도
+
+
+def _fetch_fsall(code, y):
+    """연간 별도 전체 재무제표 1건. 이미 받은 파일(정상·자료없음)은 다시 부르지 않는다. 상태 코드를 돌려준다."""
+    rel = "dart/fsall/%s_%d_11011_OFS.json" % (code, y)
+    st0 = file_status(RAW / rel)
+    if st0 in ("000", "013"):
+        return st0
+    params = {"corp_code": code, "bsns_year": str(y), "reprt_code": "11011", "fs_div": "OFS"}
+    st, data, j = dart_call("fnlttSinglAcntAll.json", params)
+    if st in ("000", "013"):
+        save(rel, data, "fnlttSinglAcntAll.json", params)
+    else:
+        log("  %s %d: status %s" % (code, y, st))
+    return st
+
+
 def step_fsall():
-    log("[7/8] 기준연도 전체 재무제표(fnlttSinglAcntAll.json, 별도)")
+    """두 목적을 따로 채운다.
+    (1) 노출도 검증용: 기준연도(2015)부터 처음으로 조회되는 해의 전체 재무제표(최대 3개 연도 시도)
+    (2) 사전 원가율용: 2016년 전체 재무제표 — (1)에서 앞선 해가 조회돼도 별도로 받는다
+    """
+    log("[7/8] 전체 재무제표(fnlttSinglAcntAll.json, 별도): 기준연도 + %d년(사전 원가율)" % COST_RATIO_YEAR)
     codes = sample_codes()
     for i, code in enumerate(codes, 1):
         base, _ = base_year_reports(code)
         y0 = max(base or 2015, 2015)   # 이 API는 2015년 자료부터 제공
         for y in (y0, y0 + 1, y0 + 2):
-            rel = "dart/fsall/%s_%d_11011_OFS.json" % (code, y)
-            st0 = file_status(RAW / rel)
-            if st0 == "000":
+            st = _fetch_fsall(code, y)
+            if st == "000" or st not in ("013",):
                 break
-            if st0 == "013":
-                continue
-            params = {"corp_code": code, "bsns_year": str(y), "reprt_code": "11011", "fs_div": "OFS"}
-            st, data, j = dart_call("fnlttSinglAcntAll.json", params)
-            if st in ("000", "013"):
-                save(rel, data, "fnlttSinglAcntAll.json", params)
-            if st == "000":
-                break
-            if st not in ("013",):
-                log("  %s %d: status %s" % (code, y, st))
-                break
+        _fetch_fsall(code, COST_RATIO_YEAR)
         if i % 100 == 0:
             log("  진행 %d/%d" % (i, len(codes)))
 
